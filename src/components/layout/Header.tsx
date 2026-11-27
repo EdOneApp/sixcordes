@@ -68,10 +68,11 @@ export default function Header() {
           </nav>
           <div className="flex items-center gap-1.5">
             <button
+              data-sound-control
               onClick={basculer}
               className="group flex h-10 items-center gap-2 rounded-full px-3 text-xs hover:bg-current/10"
               aria-label={actif ? "Couper le son" : "Activer le son"}
-              title={actif ? "Son activé" : "Activer le son des cordes"}
+              title={actif ? "Son activé" : "Activer la musique et les instruments"}
             >
               {actif ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
               <span className="kicker hidden !text-[0.6rem] sm:inline">{actif ? "Son" : "Muet"}</span>
