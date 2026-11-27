@@ -1,7 +1,8 @@
 "use client";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { Volume2 } from "lucide-react";
+import { Hand } from "lucide-react";
+import { debloquer } from "@/lib/audio";
 import CordesInteractives from "./CordesInteractives";
 import { Bouton } from "@/components/ui/Boutons";
 import { video, photo, IMG } from "@/lib/media";
@@ -15,7 +16,7 @@ export default function Hero() {
   const yVid = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
   const yTxt = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const { actif, activer } = useSon();
+  const { actif, pret, activer } = useSon();
 
   return (
     <section ref={ref} className="relative h-[100svh] min-h-[680px] overflow-hidden bg-ebene text-velin">
@@ -66,14 +67,24 @@ export default function Hero() {
       </motion.div>
 
       <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4 }}
-        onClick={activer}
-        className="absolute right-6 top-[52%] z-20 hidden items-center gap-3 rounded-full border border-velin/15 bg-ebene/40 px-4 py-2 text-xs text-velin/80 backdrop-blur md:right-10 md:flex"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.2, duration: 0.8, ease }}
+        onClick={async () => {
+          activer();
+          await debloquer();
+          window.dispatchEvent(new Event("sc-strum"));
+        }}
+        className="group absolute left-1/2 top-[61.5%] z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-laiton/50 bg-ebene/70 py-2.5 pl-2.5 pr-5 text-sm text-velin shadow-[0_0_40px_-8px_rgba(194,154,75,.6)] backdrop-blur-md transition hover:border-laiton hover:bg-ebene/90 md:left-auto md:right-10 md:top-[calc(60%-68px)] md:translate-x-0"
+        aria-label="Touchez les cordes pour jouer"
       >
-        <Volume2 className="h-3.5 w-3.5 text-laiton" />
-        {actif ? "Passez la souris sur les cordes" : "Activez le son, puis grattez les cordes"}
+        <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-laiton text-ebene">
+          <span className="absolute inset-0 animate-ping rounded-full bg-laiton/60" />
+          <Hand className="relative h-4 w-4 transition-transform group-hover:-rotate-12" />
+        </span>
+        <span className="whitespace-nowrap">
+          {!actif ? "Son coupé — touchez pour le réactiver" : pret ? "Grattez les cordes pour jouer" : "Touchez les cordes pour jouer"}
+        </span>
       </motion.button>
     </section>
   );

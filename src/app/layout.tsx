@@ -6,6 +6,7 @@ import Loader from "@/components/layout/Loader";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SelectionDrawer from "@/components/layout/SelectionDrawer";
+import AudioUnlock from "@/components/layout/AudioUnlock";
 
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument" });
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Loader />
         <SmoothScroll />
+        <AudioUnlock />
         <Header />
         <main>{children}</main>
         <Footer />

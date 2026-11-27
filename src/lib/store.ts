@@ -39,9 +39,12 @@ export const useSelection = create<Selection>()(
   )
 );
 
-type Son = { actif: boolean; basculer: () => void; activer: () => void };
+type Son = { actif: boolean; pret: boolean; basculer: () => void; activer: () => void; setPret: () => void };
+/** Son actif par défaut. `pret` passe à true dès que le navigateur autorise l'audio (premier clic, toucher ou touche). */
 export const useSon = create<Son>()((set) => ({
-  actif: false,
+  actif: true,
+  pret: false,
   basculer: () => set((s) => ({ actif: !s.actif })),
   activer: () => set({ actif: true }),
+  setPret: () => set({ pret: true }),
 }));

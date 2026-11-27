@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { pincer, NOTES } from "@/lib/audio";
+import { pincer, NOTES, estPret } from "@/lib/audio";
 import { useSon } from "@/lib/store";
 
 type Corde = { y: number; amp: number; pos: number; t: number; freq: number; epaisseur: number };
@@ -43,7 +43,7 @@ export default function CordesInteractives({ top = 0.56, ecart = 0.045, autoStru
       c.amp = Math.min(22, Math.max(c.amp, 6 + force * 16));
       c.pos = Math.min(0.92, Math.max(0.08, x / w));
       c.t = 0;
-      if (actifRef.current) pincer(NOTES.guitare[5 - i], { gain: 0.25 + force * 0.3, pan: c.pos * 1.4 - 0.7, brightness: 0.4 + force * 0.4 });
+      if (actifRef.current && estPret()) pincer(NOTES.guitare[5 - i], { gain: 0.25 + force * 0.3, pan: c.pos * 1.4 - 0.7, brightness: 0.4 + force * 0.4 });
     };
 
     let px = -1, py = -1, pt = 0;
@@ -63,6 +63,10 @@ export default function CordesInteractives({ top = 0.56, ecart = 0.045, autoStru
     const onLeave = () => { py = -1; };
     window.addEventListener("pointermove", onMouse, { passive: true });
     canvas.parentElement?.addEventListener("pointerleave", onLeave);
+
+    // Bouton flottant « Touchez les cordes pour jouer » : gratte les six cordes, avec le son
+    const strum = () => cordes.forEach((_, k) => timers.push(window.setTimeout(() => pluck(5 - k, w * (0.35 + k * 0.05), 0.55), k * 55)));
+    window.addEventListener("sc-strum", strum);
 
     // Petit arpège d'accueil, visuel seulement (le navigateur bloque le son avant interaction)
     const timers: number[] = [];
@@ -124,6 +128,7 @@ export default function CordesInteractives({ top = 0.56, ecart = 0.045, autoStru
       ro.disconnect(); io.disconnect();
       timers.forEach(clearTimeout);
       window.removeEventListener("pointermove", onMouse);
+      window.removeEventListener("sc-strum", strum);
       canvas.parentElement?.removeEventListener("pointerleave", onLeave);
     };
   }, [top, ecart, autoStrum]);

@@ -21,6 +21,17 @@ function audio() {
   return ctx;
 }
 
+/** À appeler pendant un geste utilisateur : crée et réveille le contexte audio. */
+export function debloquer() {
+  const c = audio();
+  return c ? c.resume().then(() => c.state === "running") : Promise.resolve(false);
+}
+
+/** Vrai si le navigateur laisse jouer le son (après la première interaction). */
+export function estPret() {
+  return !!ctx && ctx.state === "running";
+}
+
 export const NOTES: Record<Accord, number[]> = {
   guitare: [82.41, 110.0, 146.83, 196.0, 246.94, 329.63],
   basse: [41.2, 55.0, 73.42, 98.0],
