@@ -1,0 +1,47 @@
+"use client";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type Ligne = { slug: string; option?: string; qte: number };
+
+type Selection = {
+  lignes: Ligne[];
+  ouvert: boolean;
+  ajouter: (slug: string, option?: string, qte?: number) => void;
+  retirer: (slug: string, option?: string) => void;
+  changerQte: (slug: string, option: string | undefined, qte: number) => void;
+  vider: () => void;
+  setOuvert: (v: boolean) => void;
+};
+
+export const useSelection = create<Selection>()(
+  persist(
+    (set) => ({
+      lignes: [],
+      ouvert: false,
+      ajouter: (slug, option, qte = 1) =>
+        set((s) => {
+          const i = s.lignes.findIndex((l) => l.slug === slug && l.option === option);
+          if (i >= 0) {
+            const lignes = [...s.lignes];
+            lignes[i] = { ...lignes[i], qte: lignes[i].qte + qte };
+            return { lignes, ouvert: true };
+          }
+          return { lignes: [...s.lignes, { slug, option, qte }], ouvert: true };
+        }),
+      retirer: (slug, option) => set((s) => ({ lignes: s.lignes.filter((l) => !(l.slug === slug && l.option === option)) })),
+      changerQte: (slug, option, qte) =>
+        set((s) => ({ lignes: s.lignes.map((l) => (l.slug === slug && l.option === option ? { ...l, qte: Math.max(1, qte) } : l)) })),
+      vider: () => set({ lignes: [] }),
+      setOuvert: (ouvert) => set({ ouvert }),
+    }),
+    { name: "six-cordes-selection", partialize: (s) => ({ lignes: s.lignes }) }
+  )
+);
+
+type Son = { actif: boolean; basculer: () => void; activer: () => void };
+export const useSon = create<Son>()((set) => ({
+  actif: false,
+  basculer: () => set((s) => ({ actif: !s.actif })),
+  activer: () => set({ actif: true }),
+}));
