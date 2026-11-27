@@ -100,3 +100,5 @@ input[type="range"] { accent-color: var(--color-laiton-fonce); }
 /* Keep animated rails and the paper texture inside the viewport. */
 html,body{overflow-x:clip}
 body::after{inset:0}
+/* Compact sound control leaves the mobile catalogue and booking buttons clear. */
+@media(max-width:640px){.sc-music{left:auto;right:12px}.sc-music button{padding:12px;gap:7px}.sc-music button>span:first-of-type{display:none}}
