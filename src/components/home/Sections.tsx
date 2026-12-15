@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Guitar, Wrench, GraduationCap, Truck } from "lucide-react";
 import Photo from "@/components/ui/Photo";
 import { Reveal, TitreCordes } from "@/components/ui/Reveal";
 import { Bouton } from "@/components/ui/Boutons";
-import ProductCard from "@/components/catalog/ProductCard";
-import { GALERIE, PRODUITS } from "@/lib/data";
+import { GALERIE } from "@/lib/data";
 import { video } from "@/lib/media";
-import { mapsEmbed, SITE } from "@/lib/site";
+import { SITE, waLink } from "@/lib/site";
+import FeaturedApiProducts from "@/components/catalog/FeaturedApiProducts";
 
-const MARQUES = ["Yamaha", "Fender", "Gibson", "Taylor", "Martin", "Alhambra", "Stentor", "Gliga", "Höfner", "Bach", "Jupiter", "Besson", "Ibanez", "D'Addario"];
+const MARQUES = ["Vente d'instruments", "Prestations live", "Formations musicales", "Coaching", "Abidjan"];
 
 export function Marquee() {
   return (
@@ -33,7 +33,7 @@ export function Manifeste() {
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.4"] });
   const texte =
-    "Chez Six Cordes, on ne vend pas des boîtes. On accorde, on règle, on écoute. Chaque instrument quitte la boutique prêt à chanter — et chaque musicien repart avec le sien.";
+    "Chez Jiphi Music, le son rassemble. Nous faisons vivre la musique à travers la vente d'instruments, les prestations en direct et la transmission des savoirs.";
   const mots = texte.split(" ");
   return (
     <section className="bg-velin px-6 py-32 md:px-10 md:py-44">
@@ -61,24 +61,12 @@ function Mot({ children, progress, range, accent }: { children: string; progress
 }
 
 export function Selection() {
-  const vedettes = PRODUITS.filter((p) => p.vedette).slice(0, 8);
+  if (process.env.NEXT_PUBLIC_API_URL) return <FeaturedApiProducts />;
   return (
     <section className="bg-papier px-6 py-28 md:px-10">
       <div className="mx-auto max-w-[1500px]">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="kicker text-laiton-fonce">La sélection de l&apos;atelier</p>
-            <TitreCordes texte="Prêts à *jouer.*" className="display mt-4 text-6xl md:text-8xl" />
-          </div>
-          <Bouton href="/catalogue" variante="ligne">Tout le catalogue</Bouton>
-        </div>
-        <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-4">
-          {vedettes.map((p, i) => (
-            <Reveal key={p.slug} delay={(i % 4) * 0.08}>
-              <ProductCard p={p} />
-            </Reveal>
-          ))}
-        </div>
+        <p className="kicker text-laiton-fonce">Boutique Jiphi Music</p>
+        <div className="mt-5 grid gap-8 rounded-[28px] bg-velin p-7 md:grid-cols-[1fr_auto] md:items-end md:p-12"><div><TitreCordes texte="Nos instruments arrivent *bientôt.*" className="display text-5xl md:text-7xl" /><p className="mt-5 max-w-xl text-sm leading-relaxed text-ebene/60">La boutique en ligne se connectera au catalogue de l’équipe dès sa mise en service. Pour connaître les instruments disponibles, contactez Jiphi Music directement.</p></div><Bouton href="/contact" variante="ligne">Demander le catalogue</Bouton></div>
       </div>
     </section>
   );
@@ -93,17 +81,17 @@ export function Atelier() {
           <div className="absolute inset-0 bg-gradient-to-r from-transparent to-palissandre/40" />
         </div>
         <div className="flex flex-col justify-center px-6 py-20 md:px-16">
-          <p className="kicker text-laiton-clair">L&apos;atelier de lutherie</p>
-          <TitreCordes texte="Le geste avant la *vente.*" className="display mt-5 text-5xl md:text-7xl [--accent:var(--color-laiton-clair)]" />
+          <p className="kicker text-laiton-clair">Trois façons de vivre la musique</p>
+          <TitreCordes texte="Du son, du partage, de la *passion.*" className="display mt-5 text-5xl md:text-7xl [--accent:var(--color-laiton-clair)]" />
           <p className="mt-6 max-w-lg text-velin/75">
-            Notre luthier règle chaque instrument avant sa mise en rayon, et accueille aussi les vôtres : réglage de manche, frettes, chevalets, âmes, pistons grippés.
+            Jiphi Music réunit la vente d’instruments, les prestations musicales en live et la formation. Nous vous accompagnons pour trouver le bon format.
           </p>
           <ul className="mt-10 divide-y divide-velin/15 border-y border-velin/15">
             {[
-              ["Réglage complet guitare", "dès 15 000 FCFA"],
-              ["Pose de cordes + nettoyage", "dès 5 000 FCFA"],
-              ["Chevalet & âme de violon", "dès 25 000 FCFA"],
-              ["Révision trompette (ultrasons)", "dès 30 000 FCFA"],
+              ["Instruments de musique", "Boutique"],
+              ["Animation en direct", "Cérémonies & événements"],
+              ["Formation musicale", "Apprendre & progresser"],
+              ["Coaching", "Accompagnement personnalisé"],
             ].map(([a, b]) => (
               <li key={a} className="flex items-baseline justify-between py-4">
                 <span className="font-serif text-2xl">{a}</span>
@@ -111,50 +99,30 @@ export function Atelier() {
               </li>
             ))}
           </ul>
-          <div className="mt-10"><Bouton href="/atelier" variante="clair">Découvrir l&apos;atelier & les cours</Bouton></div>
+          <div className="mt-10 flex flex-wrap gap-3"><Bouton href="/prestations" variante="clair">Nos prestations</Bouton><Bouton href="/formations" variante="ligne" className="text-velin">Nos formations</Bouton></div>
         </div>
       </div>
     </section>
   );
 }
 
-function Compteur({ vers, suffixe = "" }: { vers: number; suffixe?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const vu = useInView(ref, { once: true });
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!vu) return;
-    const t0 = performance.now();
-    let raf = 0;
-    const f = (t: number) => {
-      const p = Math.min(1, (t - t0) / 1600);
-      setN(Math.round(vers * (1 - Math.pow(1 - p, 4))));
-      if (p < 1) raf = requestAnimationFrame(f);
-    };
-    raf = requestAnimationFrame(f);
-    return () => cancelAnimationFrame(raf);
-  }, [vu, vers]);
-  return <span ref={ref} className="tabular-nums">{n}{suffixe}</span>;
-}
-
 export function Chiffres() {
   const items = [
-    { v: 320, s: "+", l: "instruments en rayon" },
-    { v: 12, s: "", l: "marques partenaires" },
-    { v: 180, s: "", l: "élèves en cours cette année" },
-    { v: 100, s: "%", l: "des instruments réglés en atelier" },
+    { t: "Vente", d: "Instruments de musique et accessoires.", href: "/catalogue" },
+    { t: "Prestations", d: "Musique en direct pour vos cérémonies et événements.", href: "/prestations" },
+    { t: "Formation", d: "Formation musicale et coaching à votre rythme.", href: "/formations" },
   ];
   return (
     <section className="bg-velin px-6 py-24 md:px-10">
-      <div className="mx-auto grid max-w-[1500px] grid-cols-2 gap-y-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-[1500px] gap-4 md:grid-cols-3">
         {items.map((it, i) => (
-          <Reveal key={it.l} delay={i * 0.08} className="border-l border-ebene/15 pl-6">
-            <p className="display text-7xl md:text-8xl"><Compteur vers={it.v} suffixe={it.s} /></p>
-            <p className="mt-3 max-w-[12rem] text-sm text-ebene/60">{it.l}</p>
+          <Reveal key={it.t} delay={i * 0.08} className="rounded-[24px] border border-ebene/10 bg-papier p-7">
+            <p className="display text-4xl md:text-5xl">{it.t}</p>
+            <p className="mt-3 max-w-[16rem] text-sm text-ebene/60">{it.d}</p>
+            <Link className="mt-6 inline-block text-sm underline underline-offset-4" href={it.href}>En savoir plus</Link>
           </Reveal>
         ))}
       </div>
-      <p className="mx-auto mt-10 max-w-[1500px] text-xs text-ebene/40">Chiffres indicatifs de démonstration.</p>
     </section>
   );
 }
@@ -193,10 +161,10 @@ export function GalerieApercu() {
 
 export function Engagements() {
   const items = [
-    { i: Guitar, t: "Salle d'essai", d: "Insonorisée, avec amplis et pupitres. Prenez le temps de comparer." },
-    { i: Wrench, t: "Réglage offert", d: "Chaque instrument acheté est réglé par notre luthier, et révisé à 3 mois." },
-    { i: GraduationCap, t: "Cours & location", d: "Guitare, violon et trompette, tous niveaux. Location dès 15 000 FCFA/mois." },
-    { i: Truck, t: "Livraison Abidjan", d: "Livraison soignée à domicile, partout dans le Grand Abidjan." },
+    { i: Guitar, t: "Boutique", d: "Une sélection d'instruments de musique à découvrir." },
+    { i: Wrench, t: "Prestations live", d: "Une animation musicale pensée autour de votre événement." },
+    { i: GraduationCap, t: "Formation & coaching", d: "Des formats d'apprentissage à définir selon vos objectifs." },
+    { i: Truck, t: "À Abidjan", d: "Contactez l'équipe pour les disponibilités et les modalités." },
   ];
   return (
     <section className="bg-papier px-6 py-28 md:px-10">
@@ -220,22 +188,16 @@ export function Visite() {
         <div className="flex flex-col justify-between p-8 md:col-span-2 md:p-14">
           <div>
             <p className="kicker text-laiton">Nous trouver</p>
-            <p className="display mt-5 text-5xl md:text-6xl">Passez <em className="text-laiton">accorder</em> vos envies.</p>
-            <p className="mt-6 text-velin/70">{SITE.adresse}<br />{SITE.ville}</p>
-            <ul className="mt-6 space-y-1 text-sm text-velin/60">
-              {SITE.horaires.map(([j, h]) => <li key={j}>{j} — {h}</li>)}
-            </ul>
+            <p className="display mt-5 text-5xl md:text-6xl">Faisons vivre votre <em className="text-laiton">projet musical.</em></p>
+            <p className="mt-6 text-velin/70">{SITE.ville}</p>
+            <p className="mt-4 text-sm text-velin/60">{SITE.telephone}<br />{SITE.email}</p>
           </div>
           <div className="mt-10"><Bouton href="/contact" variante="clair">Itinéraire & contact</Bouton></div>
         </div>
-        <div className="relative min-h-[380px] md:col-span-3">
-          <iframe
-            title="Plan d'accès Six Cordes — Google Maps"
-            src={mapsEmbed}
-            className="absolute inset-0 h-full w-full grayscale-[0.6] sepia-[0.35] contrast-[1.05]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          <div className="flex min-h-[320px] flex-col justify-center gap-6 bg-ebene-2 p-8 md:col-span-3 md:p-14">
+            <p className="kicker text-laiton">Écrivez-nous directement</p>
+            <p className="display max-w-2xl text-4xl md:text-6xl">Un instrument, une cérémonie ou un projet de formation ?</p>
+            <a href={waLink("Bonjour Jiphi Music, je souhaite échanger au sujet de mon projet musical.")} target="_blank" rel="noopener noreferrer" className="w-fit rounded-full bg-laiton px-6 py-3.5 text-sm text-ebene">Discuter avec Jiphi Music</a>
         </div>
       </div>
     </section>

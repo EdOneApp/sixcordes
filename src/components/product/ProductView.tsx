@@ -107,7 +107,7 @@ export default function ProductView({ p }: { p: Produit }) {
             </button>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <a href={waLink(`Bonjour Six Cordes, je suis intéressé(e) par : ${p.marque} ${p.nom}${opt ? ` (${opt})` : ""} — ${prix(p.prix)}. Est-il disponible ?`)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-full border border-ebene/20 py-3.5 text-sm transition hover:border-ebene">
+            <a href={waLink(`Bonjour Jiphi Music, je suis intéressé(e) par : ${p.marque} ${p.nom}${opt ? ` (${opt})` : ""} — ${prix(p.prix)}. Est-il disponible ?`)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-full border border-ebene/20 py-3.5 text-sm transition hover:border-ebene">
               <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp
             </a>
             <a href={waLink(`Bonjour, je souhaite réserver un essai en boutique pour : ${p.marque} ${p.nom}. Quels créneaux sont disponibles ?`)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-full border border-ebene/20 py-3.5 text-sm transition hover:border-ebene">
@@ -140,7 +140,7 @@ export default function ProductView({ p }: { p: Produit }) {
             <div className="rounded-3xl bg-velin p-6">
               <ShieldCheck className="h-5 w-5 text-laiton-fonce" strokeWidth={1.5} />
               <p className="mt-4 font-serif text-2xl">Garantie 2 ans</p>
-              <p className="mt-1 text-sm text-ebene/60">Paiement en boutique, Mobile Money ou carte. Facilités possibles.</p>
+              <p className="mt-1 text-sm text-ebene/60">Paiement en ligne bientôt disponible. Les modalités de règlement seront confirmées par WhatsApp.</p>
             </div>
           </div>
         </div>

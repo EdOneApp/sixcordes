@@ -11,7 +11,7 @@ export default function MusicDock() {
     if (!el) return;
     el.volume = 0.18;
     try {
-      if (localStorage.getItem("sixcordes-sound") === "off")
+      if (localStorage.getItem("jiphi-music-sound") === "off")
         useSon.setState({ actif: false });
     } catch {}
     const start = () => {
@@ -20,7 +20,7 @@ export default function MusicDock() {
     const sync = useSon.subscribe((state, previous) => {
       if (state.actif === previous.actif) return;
       try {
-        localStorage.setItem("sixcordes-sound", state.actif ? "on" : "off");
+        localStorage.setItem("jiphi-music-sound", state.actif ? "on" : "off");
       } catch {}
       if (state.actif) start();
       else el.pause();

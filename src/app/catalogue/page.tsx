@@ -2,16 +2,15 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import PageHero from "@/components/ui/PageHero";
 import CatalogueClient from "@/components/catalog/CatalogueClient";
+import ApiCatalogue from "@/components/catalog/ApiCatalogue";
 
-export const metadata: Metadata = { title: "Catalogue", description: "Guitares, violons, trompettes et accessoires, réglés en atelier à Abidjan." };
+export const metadata: Metadata = { title: "Boutique", description: "Découvrez la sélection d'instruments de musique de Jiphi Music à Abidjan." };
 
 export default function Catalogue() {
   return (
     <>
-      <PageHero kicker="Le catalogue" titre="Tous nos *instruments.*" intro="Filtrez par famille, niveau, marque ou budget. Ajoutez vos favoris à votre sélection pour recevoir un devis ou réserver un essai en boutique." image="boutiqueMur" />
-      <Suspense fallback={<div className="min-h-screen bg-papier" />}>
-        <CatalogueClient />
-      </Suspense>
+      <PageHero kicker="Jiphi Music · Boutique" titre="Les instruments *de musique.*" intro="Parcourez la sélection et ajoutez vos choix au panier. Les disponibilités et tarifs seront confirmés par l’équipe." image="boutiqueMur" />
+      {process.env.NEXT_PUBLIC_API_URL ? <ApiCatalogue /> : <><p className="bg-laiton/15 px-5 py-3 text-center text-xs text-ebene/70">Catalogue et prix de présentation en attente de validation par Jiphi Music.</p><Suspense fallback={<div className="min-h-screen bg-papier" />}><CatalogueClient /></Suspense></>}
     </>
   );
 }

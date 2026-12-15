@@ -1,4 +1,4 @@
-// Génère le kit de logos Six Cordes (SVG vectorisés + PNG 4K) à partir des polices OFL.
+// Générateur historique de logos (archive non utilisée par Jiphi Music) (SVG vectorisés + PNG 4K) à partir des polices OFL.
 // Usage : npm run brand
 import opentype from "opentype.js";
 import sharp from "sharp";
@@ -21,7 +21,7 @@ export const C = {
 };
 
 const OUT = join(root, "brand-kit/logos");
-const PUB = join(root, "public/brand");
+const PUB = join(root, "brand-kit/legacy-public");
 mkdirSync(OUT, { recursive: true });
 mkdirSync(PUB, { recursive: true });
 

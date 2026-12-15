@@ -39,10 +39,10 @@ export default function Hero() {
 
       <motion.div style={{ y: yTxt, opacity: fade }} className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1500px] flex-col px-6 pt-32 md:px-10 md:pt-40">
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3, duration: 1 }} className="kicker text-laiton">
-          Guitares · Violons · Trompettes — Abidjan
+          Vente · Prestations · Formations — Abidjan
         </motion.p>
         <h1 className="display mt-6 text-[17vw] leading-[0.82] md:text-[10.5vw]">
-          {["Trouvez", "votre *voix.*"].map((l, i) => (
+          {["Jiphi", "*Music.*"].map((l, i) => (
             <span key={i} className="block overflow-hidden pb-[0.06em]">
               <motion.span
                 className="block"
@@ -57,11 +57,11 @@ export default function Hero() {
 
         <div className="mt-auto grid gap-8 pb-10 md:grid-cols-12 md:items-end md:pb-12">
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 1, ease }} className="max-w-md text-base text-velin/75 md:col-span-5 md:text-lg">
-            Une maison d&apos;instruments où chaque guitare, violon et trompette passe par l&apos;atelier avant d&apos;arriver entre vos mains.
+            Vente d&apos;instruments, prestations musicales pour vos cérémonies et formations avec des musiciens passionnés à Abidjan.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95, duration: 1, ease }} className="pointer-events-auto flex flex-wrap gap-3 md:col-span-7 md:justify-end">
-            <Bouton href="/catalogue" variante="clair">Explorer le catalogue</Bouton>
-            <Bouton href="/contact" variante="ligne" className="text-velin">Réserver un essai</Bouton>
+            <Bouton href="/catalogue" variante="clair">Voir la boutique</Bouton>
+            <Bouton href="/prestations" variante="ligne" className="text-velin">Découvrir nos prestations</Bouton>
           </motion.div>
         </div>
       </motion.div>

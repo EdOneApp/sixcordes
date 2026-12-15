@@ -1,4 +1,4 @@
-# Crédits médias — Six Cordes
+# Crédits médias — Jiphi Music
 
 Tous les médias sont sous licence autorisant l'usage commercial, sans attribution obligatoire (attribution fournie par courtoisie).
 
@@ -121,4 +121,4 @@ Instrument Serif, Hanken Grotesk, IBM Plex Mono — SIL Open Font License 1.1 (G
 Aucun fichier audio : les sons des cordes, de l'archet et de la trompette sont synthétisés en temps réel dans le navigateur (Web Audio API).
 
 ## Logo et charte
-Créations originales pour Six Cordes (scripts/build-brand.mjs).
+Logo fourni par Jiphi Music (scripts/build-brand.mjs).

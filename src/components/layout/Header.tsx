@@ -6,14 +6,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
 import { Menu, Volume2, VolumeX, X, ShoppingBag } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
-import Photo from "@/components/ui/Photo";
-import { FAMILLES } from "@/lib/data";
 import { useSelection, useSon } from "@/lib/store";
 
 const LIENS = [
-  { href: "/catalogue", label: "Catalogue" },
+  { href: "/catalogue", label: "Boutique" },
+  { href: "/prestations", label: "Prestations" },
+  { href: "/formations", label: "Formations" },
+  { href: "/suivi", label: "Suivi commande" },
   { href: "/galerie", label: "Galerie" },
-  { href: "/atelier", label: "Atelier & cours" },
   { href: "/contact", label: "Nous trouver" },
 ];
 
@@ -22,7 +22,6 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [cache, setCache] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [mega, setMega] = useState(false);
   const { actif, basculer } = useSon();
   const lignes = useSelection((s) => s.lignes);
   const setOuvert = useSelection((s) => s.setOuvert);
@@ -42,28 +41,26 @@ export default function Header() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  useEffect(() => { setMenu(false); setMega(false); }, [pathname]);
+  useEffect(() => { setMenu(false); }, [pathname]);
 
   return (
     <>
       <header
         className={clsx(
           "fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 md:px-6 md:pt-4",
-          cache && !mega && !menu ? "-translate-y-[120%]" : "translate-y-0"
+          cache && !menu ? "-translate-y-[120%]" : "translate-y-0"
         )}
-        onMouseLeave={() => setMega(false)}
       >
         <div
           className={clsx(
             "mx-auto flex max-w-[1500px] items-center justify-between rounded-full border px-4 py-2 transition-all duration-500 md:px-6",
-            scrolled || mega ? "border-ebene/10 bg-velin/85 text-ebene shadow-[0_10px_40px_-20px_rgba(22,17,13,.5)] backdrop-blur-xl" : "border-transparent bg-transparent text-velin mix-blend-normal"
+            scrolled ? "border-ebene/10 bg-velin/85 text-ebene shadow-[0_10px_40px_-20px_rgba(22,17,13,.5)] backdrop-blur-xl" : "border-transparent bg-transparent text-velin mix-blend-normal"
           )}
         >
-          <Link href="/" aria-label="Accueil Six Cordes"><Logo clair={scrolled || mega} baseline={false} /></Link>
+          <Link href="/" aria-label="Accueil Jiphi Music"><Logo clair={scrolled} baseline={false} /></Link>
           <nav className="hidden items-center gap-8 text-sm lg:flex">
-            <button onMouseEnter={() => setMega(true)} onClick={() => setMega((v) => !v)} className="lien-souligne py-2">Instruments</button>
             {LIENS.map((l) => (
-              <Link key={l.href} href={l.href} onMouseEnter={() => setMega(false)} className={clsx("lien-souligne py-2", pathname.startsWith(l.href) && "!bg-[length:100%_1px]")}>{l.label}</Link>
+              <Link key={l.href} href={l.href} className={clsx("lien-souligne py-2", pathname.startsWith(l.href) && "!bg-[length:100%_1px]")}>{l.label}</Link>
             ))}
           </nav>
           <div className="flex items-center gap-1.5">
@@ -87,29 +84,6 @@ export default function Header() {
           </div>
         </div>
 
-        <AnimatePresence>
-          {mega && (
-            <motion.div
-              initial={{ opacity: 0, y: -12, clipPath: "inset(0 0 100% 0 round 28px)" }}
-              animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0 round 28px)" }}
-              exit={{ opacity: 0, y: -8, clipPath: "inset(0 0 100% 0 round 28px)" }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-2 hidden max-w-[1500px] grid-cols-4 gap-3 rounded-[28px] border border-ebene/10 bg-velin/95 p-3 text-ebene backdrop-blur-xl lg:grid"
-            >
-              {FAMILLES.map((f) => (
-                <Link key={f.slug} href={`/univers/${f.slug}`} className="group relative aspect-[4/3] overflow-hidden rounded-[20px]">
-                  <Photo k={f.cover} alt={f.nom} w={600} h={450} className="transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ebene/85 via-ebene/10 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-velin">
-                    <span className="kicker text-laiton-clair">{f.numero}</span>
-                    <div className="display text-4xl">{f.nom}</div>
-                    <div className="mt-1 text-xs text-velin/70">{f.types.map((t) => t.nom).join(" · ")}</div>
-                  </div>
-                </Link>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
 
       <AnimatePresence>
@@ -126,9 +100,9 @@ export default function Header() {
               <button onClick={() => setMenu(false)} className="flex h-11 w-11 items-center justify-center rounded-full border border-velin/20" aria-label="Fermer"><X /></button>
             </div>
             <nav className="mt-12 flex flex-col gap-1">
-              {[...FAMILLES.map((f) => ({ href: `/univers/${f.slug}`, label: f.nom })), ...LIENS].map((l, i) => (
+              {LIENS.map((l, i) => (
                 <motion.div key={l.href} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.05 }}>
-                  <Link href={l.href} className="display block border-b border-velin/10 py-3 text-5xl">{l.label}</Link>
+                  <Link href={l.href} className="display block break-words border-b border-velin/10 py-3 text-[clamp(2rem,9vw,3rem)]">{l.label}</Link>
                 </motion.div>
               ))}
             </nav>

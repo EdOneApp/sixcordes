@@ -2,12 +2,12 @@
 import { useState } from "react";
 import { waLink } from "@/lib/site";
 
-const SUJETS = ["Réserver un essai", "Demande de devis", "Atelier / réparation", "Cours de musique", "Location", "Autre"];
+const SUJETS = ["Question sur la boutique", "Demande de prestation musicale", "Formation / coaching", "Suivi d'une commande", "Autre"];
 
 export default function FormulaireContact() {
   const [f, setF] = useState({ nom: "", tel: "", sujet: SUJETS[0], instrument: "", message: "" });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const texte = `Bonjour Six Cordes,\n\nSujet : ${f.sujet}\nInstrument : ${f.instrument || "—"}\n\n${f.message}\n\n${f.nom}${f.tel ? ` · ${f.tel}` : ""}`;
+  const texte = `Bonjour Jiphi Music,\n\nSujet : ${f.sujet}\nPrécision : ${f.instrument || "—"}\n\n${f.message}\n\n${f.nom}${f.tel ? ` · ${f.tel}` : ""}`;
   const champ = "w-full border-b border-ebene/20 bg-transparent py-3 outline-none transition focus:border-laiton-fonce placeholder:text-ebene/35";
   return (
     <form

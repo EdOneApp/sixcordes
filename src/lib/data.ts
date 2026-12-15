@@ -410,7 +410,7 @@ export const PRODUITS: Produit[] = [
   {
     slug: "violon-atelier-1890",
     nom: "Violon d'atelier, Mirecourt c.1890",
-    marque: "Sélection Six Cordes",
+    marque: "Sélection Jiphi Music",
     famille: "violons",
     type: "Violon",
     prix: fcfa(1450000),
@@ -419,7 +419,7 @@ export const PRODUITS: Produit[] = [
     accroche: "Un instrument ancien restauré dans notre atelier.",
     description:
       "Violon français de la fin du XIXᵉ siècle, restauré : fissures collées, touche dressée, chevalet et âme neufs. Son profond, aigus soyeux. Certificat de restauration fourni.",
-    specs: [["Origine", "Mirecourt, France"], ["Époque", "c. 1890"], ["Restauration", "Atelier Six Cordes"], ["Certificat", "Inclus"]],
+    specs: [["Origine", "Mirecourt, France"], ["Époque", "c. 1890"], ["Restauration", "Jiphi Music"], ["Certificat", "Inclus"]],
     stock: "Dernières pièces",
     badge: "Atelier",
     accord: "violon",
@@ -556,7 +556,7 @@ export const PRODUITS: Produit[] = [
   {
     slug: "trompette-rotative-vintage",
     nom: "Trompette rotative, Vienne c.1920",
-    marque: "Sélection Six Cordes",
+    marque: "Sélection Jiphi Music",
     famille: "trompettes",
     type: "Rotative",
     prix: fcfa(980000),
@@ -564,7 +564,7 @@ export const PRODUITS: Produit[] = [
     images: ["trompetteRotative", "cuivresVitrine"],
     accroche: "Une pièce de collection, jouable.",
     description: "Trompette à palettes rotatives viennoise, révisée en atelier : barillets rodés, liège neuf, nettoyage complet. Pour le collectionneur ou le musicien d'orchestre.",
-    specs: [["Origine", "Vienne, Autriche"], ["Époque", "c. 1920"], ["Révision", "Atelier Six Cordes"]],
+    specs: [["Origine", "Vienne, Autriche"], ["Époque", "c. 1920"], ["Révision", "Jiphi Music"]],
     stock: "Dernières pièces",
     badge: "Atelier",
     accord: "trompette",
@@ -572,7 +572,7 @@ export const PRODUITS: Produit[] = [
   {
     slug: "pack-trompette-fanfare",
     nom: "Pack Fanfare (trompette + étui + méthode)",
-    marque: "Six Cordes",
+    marque: "Jiphi Music",
     famille: "trompettes",
     type: "Trompette Si♭",
     prix: fcfa(265000),
@@ -604,7 +604,7 @@ export const PRODUITS: Produit[] = [
   {
     slug: "mediators-cuivre-artisan",
     nom: "Médiators cuivre gravés (×3)",
-    marque: "Six Cordes",
+    marque: "Jiphi Music",
     famille: "accessoires",
     type: "Médiators",
     prix: fcfa(12000),
@@ -647,7 +647,7 @@ export const PRODUITS: Produit[] = [
   {
     slug: "methode-solfege-instrument",
     nom: "Méthode « Mes premières notes »",
-    marque: "Éditions Six Cordes",
+    marque: "Éditions Jiphi Music",
     famille: "accessoires",
     type: "Partitions",
     prix: fcfa(15000),
@@ -682,7 +682,7 @@ export const GALERIE: { img: ImgKey; titre: string; cat: "Boutique" | "Atelier" 
   { img: "atelierCorps", titre: "Corps en attente de vernis", cat: "Atelier" },
   { img: "trompetteOmbre", titre: "Ombre et souffle", cat: "Scène" },
   { img: "boutiqueElec", titre: "Rayon électriques", cat: "Boutique" },
-  { img: "rosaceCordes", titre: "Six cordes", cat: "Instruments" },
+  { img: "rosaceCordes", titre: "Jiphi Music", cat: "Instruments" },
   { img: "orchestreCello", titre: "Pupitre des cordes", cat: "Scène" },
   { img: "atelierContrebasse", titre: "Chevalet de contrebasse", cat: "Atelier" },
   { img: "violonNuit2", titre: "Volute", cat: "Instruments" },

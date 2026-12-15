@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import Image from "next/image";
 
 const lignes = Array.from({ length: 6 }, (_, i) => {
   const t = i - 2.5;
@@ -43,12 +44,12 @@ export function Embleme({
 export function Logo({ className, clair = false, baseline = true }: { className?: string; clair?: boolean; baseline?: boolean }) {
   return (
     <span className={clsx("inline-flex items-center gap-3", className)}>
-      <Embleme className="h-11 w-11 shrink-0" anneau={clair ? "var(--color-laiton-fonce)" : "var(--color-laiton)"} id={clair ? "lc" : "lp"} />
+      <Image src="/brand/jiphi-music.jpeg" alt="" width={56} height={56} className="h-11 w-11 shrink-0 rounded-full object-cover" />
       <span className="flex flex-col leading-none">
         <span className="font-serif text-[1.7rem] tracking-tight">
-          Six <em className={clair ? "text-laiton-fonce" : "text-laiton"}>Cordes</em>
+          Jiphi <em className={clair ? "text-laiton-fonce" : "text-laiton"}>Music</em>
         </span>
-        {baseline && <span className="kicker mt-1 !text-[0.52rem] opacity-70">Maison des instruments</span>}
+        {baseline && <span className="kicker mt-1 !text-[0.52rem] opacity-70">Son · Talent · Passion</span>}
       </span>
     </span>
   );

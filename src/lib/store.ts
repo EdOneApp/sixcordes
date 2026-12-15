@@ -2,12 +2,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type Ligne = { slug: string; option?: string; qte: number };
+export type Ligne = {
+  slug: string; option?: string; qte: number;
+  produitApi?: { id: string; titre: string; categorie: string; prix: number; prixLabel: string; imageUrl?: string };
+};
 
 type Selection = {
   lignes: Ligne[];
   ouvert: boolean;
-  ajouter: (slug: string, option?: string, qte?: number) => void;
+  ajouter: (slug: string, option?: string, qte?: number, produitApi?: Ligne["produitApi"]) => void;
   retirer: (slug: string, option?: string) => void;
   changerQte: (slug: string, option: string | undefined, qte: number) => void;
   vider: () => void;
@@ -19,15 +22,15 @@ export const useSelection = create<Selection>()(
     (set) => ({
       lignes: [],
       ouvert: false,
-      ajouter: (slug, option, qte = 1) =>
+      ajouter: (slug, option, qte = 1, produitApi) =>
         set((s) => {
           const i = s.lignes.findIndex((l) => l.slug === slug && l.option === option);
           if (i >= 0) {
             const lignes = [...s.lignes];
-            lignes[i] = { ...lignes[i], qte: lignes[i].qte + qte };
+            lignes[i] = { ...lignes[i], qte: lignes[i].qte + qte, produitApi: produitApi ?? lignes[i].produitApi };
             return { lignes, ouvert: true };
           }
-          return { lignes: [...s.lignes, { slug, option, qte }], ouvert: true };
+          return { lignes: [...s.lignes, { slug, option, qte, produitApi }], ouvert: true };
         }),
       retirer: (slug, option) => set((s) => ({ lignes: s.lignes.filter((l) => !(l.slug === slug && l.option === option)) })),
       changerQte: (slug, option, qte) =>
@@ -35,7 +38,7 @@ export const useSelection = create<Selection>()(
       vider: () => set({ lignes: [] }),
       setOuvert: (ouvert) => set({ ouvert }),
     }),
-    { name: "six-cordes-selection", partialize: (s) => ({ lignes: s.lignes }) }
+    { name: "jiphi-music-selection", partialize: (s) => ({ lignes: s.lignes }) }
   )
 );
 

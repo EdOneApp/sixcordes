@@ -14,11 +14,13 @@ const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" })
 const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sixcordes.myoctogone.com"),
-  title: { default: "Six Cordes — Maison des instruments à Abidjan", template: "%s · Six Cordes" },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://example.com"),
+  title: { default: "Jiphi Music — Abidjan", template: "%s · Jiphi Music" },
   description:
-    "Guitares, violons et trompettes à Abidjan. Salle d'essai, atelier de lutherie, cours et location. Réglage atelier offert sur chaque instrument.",
-  openGraph: { locale: "fr_CI", type: "website", siteName: "Six Cordes" },
+    "Vente d'instruments de musique, prestations live et formations musicales à Abidjan.",
+  openGraph: { locale: "fr_CI", type: "website", siteName: "Jiphi Music", images: ["/brand/jiphi-music.jpeg"] },
+  twitter: { card: "summary_large_image", images: ["/brand/jiphi-music.jpeg"] },
+  icons: { icon: "/brand/jiphi-music.jpeg", apple: "/brand/jiphi-music.jpeg" },
 };
 
 export const viewport: Viewport = { themeColor: "#16110D" };
@@ -33,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main>{children}</main>
         <Footer />
-        <p className="bg-ebene px-5 py-3 text-center text-xs text-velin/60">Concept de présentation · Catalogue, prix et coordonnées de démonstration, à confirmer avec la boutique.</p>
+        <p className="bg-ebene px-5 py-3 text-center text-xs text-velin/60">Jiphi Music · Abidjan · Catalogue et tarifs à confirmer avec l’équipe.</p>
         <MusicDock />
         <SelectionDrawer />
       </body>

@@ -1,5 +1,5 @@
 {
-  "name": "six-cordes",
+  "name": "jiphi-music",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "brand": "node scripts/build-brand.mjs",
     "media:download": "node scripts/download-media.mjs",
     "credits": "node scripts/credits.mjs"
   },
