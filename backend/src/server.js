@@ -10,7 +10,7 @@ import nodemailer from 'nodemailer';
 import { MongoClient, ObjectId } from 'mongodb';
 import { randomBytes, createHash } from 'node:crypto';
 
-const required = ['MONGODB_URI', 'JWT_SECRET', 'ADMIN_EMAIL', 'FRONTEND_ORIGIN', 'SMTP_USER', 'SMTP_APP_PASSWORD'];
+const required = ['MONGODB_URI', 'JWT_SECRET', 'ADMIN_EMAIL', 'FRONTEND_ORIGIN', 'EMAIL_HOST_USER', 'EMAIL_HOST_PASSWORD'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
 if (process.env.JWT_SECRET.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters.');
@@ -142,14 +142,17 @@ app.post('/api/auth/forgot-password', async (req, res, next) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase();
     const admin = await admins.findOne({ email });
-    if (admin && process.env.SMTP_USER && process.env.SMTP_APP_PASSWORD) {
+    if (admin && process.env.EMAIL_HOST_USER && process.env.EMAIL_HOST_PASSWORD) {
       const token = randomBytes(32).toString('base64url');
       await resets.deleteMany({ adminId: admin._id });
       await resets.insertOne({ adminId: admin._id, tokenHash: createHash('sha256').update(token).digest('hex'), expiresAt: new Date(Date.now() + 30 * 60 * 1000) });
       const origin = allowedOrigins[0];
       const link = `${origin}/admin?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
-      const transport = nodemailer.createTransport({ host: process.env.SMTP_HOST || 'smtp.gmail.com', port: Number(process.env.SMTP_PORT || 465), secure: process.env.SMTP_SECURE !== 'false', auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_APP_PASSWORD } });
-      await transport.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to: email, subject: 'Réinitialisation du mot de passe · Jiphi Music', text: `Pour choisir un nouveau mot de passe dans les 30 minutes, ouvrez ce lien : ${link}\nSi vous n'avez pas demandé cette réinitialisation, ignorez ce message.` });
+      const port = Number(process.env.EMAIL_PORT || 587);
+      const useSsl = ['1', 'true', 'yes'].includes(String(process.env.EMAIL_USE_SSL || '').toLowerCase());
+      const useTls = ['1', 'true', 'yes'].includes(String(process.env.EMAIL_USE_TLS || '').toLowerCase());
+      const transport = nodemailer.createTransport({ host: process.env.MAIL_HOST || 'smtp.gmail.com', port, secure: useSsl || port === 465, requireTLS: useTls && !useSsl, auth: { user: process.env.EMAIL_HOST_USER, pass: process.env.EMAIL_HOST_PASSWORD } });
+      await transport.sendMail({ from: process.env.SERVER_EMAIL || process.env.EMAIL_HOST_USER, to: email, subject: 'Réinitialisation du mot de passe · Jiphi Music', text: `Pour choisir un nouveau mot de passe dans les 30 minutes, ouvrez ce lien : ${link}\nSi vous n'avez pas demandé cette réinitialisation, ignorez ce message.` });
     }
     res.json({ message: 'Si cette adresse correspond au compte administrateur, un lien de réinitialisation va être envoyé.' });
   } catch (e) { next(e); }
