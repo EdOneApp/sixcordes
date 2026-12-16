@@ -7,7 +7,7 @@ import clsx from "clsx";
 import { Check, MessageCircle } from "lucide-react";
 import { useSelection } from "@/lib/store";
 import { waLink } from "@/lib/site";
-import ApiProductCard, { type ApiProduct } from "@/components/catalog/ApiProductCard";
+import ApiProductCard, { type ApiProduct, PriceDisplay } from "@/components/catalog/ApiProductCard";
 
 export default function ApiProductView({ product, similar }: { product: ApiProduct; similar: ApiProduct[] }) {
   const [i, setI] = useState(0);
@@ -15,11 +15,12 @@ export default function ApiProductView({ product, similar }: { product: ApiProdu
   const [ajoute, setAjoute] = useState(false);
   const add = useSelection((s) => s.ajouter);
   const price = product.prices[variant] || product.prices[0];
+  const effectiveAmount = price?.promoAmount ?? price?.amount;
   const images = product.imageUrls?.length ? product.imageUrls : [];
 
   const ajout = () => {
-    if (!price) return;
-    add(`api-${product.id}`, price.label, 1, { id: product.id, titre: product.title, categorie: product.category, prix: price.amount, prixLabel: price.label, imageUrl: images[0] });
+    if (!price || effectiveAmount == null || product.sold) return;
+    add(`api-${product.id}`, price.label, 1, { id: product.id, titre: product.title, categorie: product.category, prix: effectiveAmount, prixLabel: price.label, imageUrl: images[0] });
     setAjoute(true);
     setTimeout(() => setAjoute(false), 1800);
   };
@@ -58,8 +59,9 @@ export default function ApiProductView({ product, similar }: { product: ApiProdu
           </nav>
           <h1 className="display mt-6 text-5xl md:text-7xl">{product.title}</h1>
 
-          <div className="mt-8 flex items-baseline gap-4">
-            <span className="display text-5xl">{(price?.amount ?? 0).toLocaleString("fr-FR")} FCFA</span>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            {product.sold && <span className="kicker rounded-full bg-ebene px-4 py-2 !text-[0.65rem] text-velin">Vendu</span>}
+            <PriceDisplay price={price} className="display text-5xl" />
           </div>
 
           {product.prices.length > 1 && (
@@ -68,7 +70,7 @@ export default function ApiProductView({ product, similar }: { product: ApiProdu
               <div className="flex flex-wrap gap-2">
                 {product.prices.map((p, idx) => (
                   <button key={`${p.label}-${idx}`} onClick={() => setVariant(idx)} className={clsx("min-w-14 rounded-full border px-4 py-2 text-sm transition", variant === idx ? "border-ebene bg-ebene text-velin" : "border-ebene/20 hover:border-ebene")}>
-                    {p.label} · {p.amount.toLocaleString("fr-FR")} F
+                    {p.label} · {(p.promoAmount ?? p.amount).toLocaleString("fr-FR")} F{p.promoAmount != null && <span className="ml-1 text-ebene/40 line-through">{p.amount.toLocaleString("fr-FR")}</span>}
                   </button>
                 ))}
               </div>
@@ -76,9 +78,11 @@ export default function ApiProductView({ product, similar }: { product: ApiProdu
           )}
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button onClick={ajout} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-ebene px-6 py-4 text-sm text-velin transition hover:bg-palissandre">
+            <button onClick={ajout} disabled={product.sold} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-ebene px-6 py-4 text-sm text-velin transition hover:bg-palissandre disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ebene">
               <AnimatePresence mode="wait" initial={false}>
-                {ajoute ? (
+                {product.sold ? (
+                  <motion.span key="sold">Produit vendu</motion.span>
+                ) : ajoute ? (
                   <motion.span key="ok" className="flex items-center gap-2" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}><Check className="h-4 w-4 text-laiton" /> Ajouté à ma sélection</motion.span>
                 ) : (
                   <motion.span key="add" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}>Ajouter à ma sélection</motion.span>
@@ -86,11 +90,11 @@ export default function ApiProductView({ product, similar }: { product: ApiProdu
               </AnimatePresence>
             </button>
           </div>
-          <div className="mt-3">
-            <a href={waLink(`Bonjour Jiphi Music, je suis intéressé(e) par : ${product.title}${price ? ` (${price.label})` : ""} — ${(price?.amount ?? 0).toLocaleString("fr-FR")} FCFA. Est-il disponible ?`)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-full border border-ebene/20 py-3.5 text-sm transition hover:border-ebene">
+          {!product.sold && <div className="mt-3">
+            <a href={waLink(`Bonjour Jiphi Music, je suis intéressé(e) par : ${product.title}${price ? ` (${price.label})` : ""} — ${(effectiveAmount ?? 0).toLocaleString("fr-FR")} FCFA. Est-il disponible ?`)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-full border border-ebene/20 py-3.5 text-sm transition hover:border-ebene">
               <MessageCircle className="h-4 w-4" /> Commander sur WhatsApp
             </a>
-          </div>
+          </div>}
 
           <p className="mt-10 text-lg leading-relaxed text-ebene/80">{product.description}</p>
         </div>

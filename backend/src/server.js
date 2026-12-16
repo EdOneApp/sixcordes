@@ -53,7 +53,11 @@ app.use('/api/orders', rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standard
 
 const safeId = (id) => ObjectId.isValid(id) ? new ObjectId(id) : null;
 const slugify = (text) => String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
-const publicProduct = ({ _id, ...product }) => ({ id: String(_id), ...product });
+// Pre-migration documents stored plain imageUrls strings; synthesize {url, fileId: null}
+// so they still display (fileId: null just means that old photo can't be auto-cleaned).
+const imagesOf = (product) => product.images || (product.imageUrls || []).map((url) => ({ url, fileId: null }));
+const adminProduct = ({ _id, imageUrls, ...product }) => ({ id: String(_id), ...product, images: imagesOf({ imageUrls, ...product }) });
+const publicProduct = ({ _id, images, imageUrls, ...product }) => ({ id: String(_id), ...product, imageUrls: imagesOf({ images, imageUrls }).map((item) => item.url) });
 const tokenFor = (admin) => jwt.sign({ sub: String(admin._id), email: admin.email }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '8h', issuer: 'jiphi-music-api', audience: 'jiphi-music-admin' });
 
 function auth(req, res, next) {
@@ -65,14 +69,28 @@ function auth(req, res, next) {
   } catch { return res.status(401).json({ error: 'Session invalide ou expirée.' }); }
 }
 
+const IMAGEKIT_URL_RE = /^https:\/\/ik\.imagekit\.io\/[a-zA-Z0-9_-]+\//;
 function validatedProduct(body) {
   const title = String(body.title || '').trim().slice(0, 160);
   const description = String(body.description || '').trim().slice(0, 6000);
   const categoryId = safeId(body.categoryId);
-  const prices = Array.isArray(body.prices) ? body.prices.map((item) => ({ label: String(item.label || '').trim().slice(0, 80), amount: Number(item.amount) })).filter((item) => item.label && Number.isFinite(item.amount) && item.amount >= 0 && item.amount <= 100000000).slice(0, 20) : [];
-  const imageUrls = Array.isArray(body.imageUrls) ? body.imageUrls.map((url) => String(url)).filter((url) => /^https:\/\/ik\.imagekit\.io\/[a-zA-Z0-9_-]+\//.test(url)).slice(0, 8) : [];
+  const prices = Array.isArray(body.prices) ? body.prices.map((item) => {
+    const amount = Number(item.amount);
+    const promoAmount = Number(item.promoAmount);
+    const validPromo = Number.isInteger(promoAmount) && promoAmount >= 0 && promoAmount < amount;
+    return { label: String(item.label || '').trim().slice(0, 80), amount, ...(validPromo ? { promoAmount } : {}) };
+  }).filter((item) => item.label && Number.isFinite(item.amount) && item.amount >= 0 && item.amount <= 100000000).slice(0, 20) : [];
+  const images = Array.isArray(body.images) ? body.images.map((item) => ({ url: String(item?.url || ''), fileId: String(item?.fileId || '') })).filter((item) => IMAGEKIT_URL_RE.test(item.url) && item.fileId).slice(0, 4) : [];
   if (!title || !description || !categoryId || !prices.length || prices.some((price) => !Number.isInteger(price.amount))) return null;
-  return { title, description, categoryId, prices, imageUrls, featured: body.featured === true, active: body.active !== false, updatedAt: new Date() };
+  return { title, description, categoryId, prices, images, sold: body.sold === true, featured: body.featured === true, active: body.active !== false, updatedAt: new Date() };
+}
+async function deleteImageKitFile(fileId) {
+  const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
+  if (!privateKey || !fileId) return;
+  try {
+    const authHeader = `Basic ${Buffer.from(`${privateKey}:`).toString('base64')}`;
+    await fetch(`https://api.imagekit.io/v1/files/${fileId}`, { method: 'DELETE', headers: { Authorization: authHeader }, signal: AbortSignal.timeout(15000) });
+  } catch (e) { console.error('ImageKit delete failed', fileId, e.message); }
 }
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'jiphi-music-api' }));
@@ -216,7 +234,7 @@ app.patch('/api/admin/categories/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.get('/api/admin/products', async (_req, res, next) => { try { res.json((await products.find({}).sort({ updatedAt: -1 }).toArray()).map(publicProduct)); } catch (e) { next(e); } });
+app.get('/api/admin/products', async (_req, res, next) => { try { res.json((await products.find({}).sort({ updatedAt: -1 }).toArray()).map(adminProduct)); } catch (e) { next(e); } });
 app.post('/api/admin/products', async (req, res, next) => {
   try {
     const product = validatedProduct(req.body);
@@ -224,7 +242,7 @@ app.post('/api/admin/products', async (req, res, next) => {
     const slug = slugify(req.body.slug || product.title);
     const document = { ...product, slug, createdAt: new Date() };
     const result = await products.insertOne(document);
-    res.status(201).json(publicProduct({ _id: result.insertedId, ...document }));
+    res.status(201).json(adminProduct({ _id: result.insertedId, ...document }));
   } catch (e) { if (e?.code === 11000) return res.status(409).json({ error: 'Un produit utilise déjà ce titre ou cet identifiant.' }); next(e); }
 });
 app.patch('/api/admin/products/:id', async (req, res, next) => {
@@ -237,7 +255,10 @@ app.patch('/api/admin/products/:id', async (req, res, next) => {
     if (!merged || !(await categories.findOne({ _id: merged.categoryId }))) return res.status(400).json({ error: 'Produit incomplet ou catégorie invalide.' });
     if (req.body.slug) merged.slug = slugify(req.body.slug);
     await products.updateOne({ _id: id }, { $set: merged });
-    res.json(publicProduct({ _id: id, ...merged }));
+    const keptFileIds = new Set(merged.images.map((img) => img.fileId));
+    const removed = (current.images || []).filter((img) => !keptFileIds.has(img.fileId));
+    await Promise.all(removed.map((img) => deleteImageKitFile(img.fileId)));
+    res.json(adminProduct({ _id: id, ...merged }));
   } catch (e) { if (e?.code === 11000) return res.status(409).json({ error: 'Cet identifiant de produit existe déjà.' }); next(e); }
 });
 app.delete('/api/admin/products/:id', async (req, res, next) => { try { const id = safeId(req.params.id); if (!id) return res.sendStatus(404); await products.updateOne({ _id: id }, { $set: { active: false, updatedAt: new Date() } }); res.sendStatus(204); } catch (e) { next(e); } });

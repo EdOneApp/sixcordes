@@ -102,6 +102,8 @@ html,body{overflow-x:clip}
 body::after{inset:0}
 /* Compact sound control leaves the mobile catalogue and booking buttons clear. */
 @media(max-width:640px){.sc-music{left:auto;right:12px}.sc-music button{padding:12px;gap:7px}.sc-music button>span:first-of-type{display:none}}
+.promo-badge{animation:promo-pulse 1.4s ease-in-out infinite}
+@keyframes promo-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .sc-whatsapp{position:fixed;bottom:20px;right:20px;z-index:65}.sc-whatsapp a{display:flex;align-items:center;gap:10px;min-height:44px;padding:12px 17px;border-radius:999px;background:#25D366;color:#0b1a10;font-size:13px;font-weight:600;box-shadow:0 5px 24px #0004;transition:transform .2s ease}.sc-whatsapp a:hover{transform:scale(1.04)}.sc-whatsapp a:focus-visible{outline:2px solid #25D366;outline-offset:5px}
 /* Mirror the sound control's mobile swap so the two floating buttons never share a corner. */
 @media(max-width:640px){.sc-whatsapp{left:12px;right:auto;bottom:12px}.sc-whatsapp a{padding:12px;gap:0}.sc-whatsapp a span{display:none}}
