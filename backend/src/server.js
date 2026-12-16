@@ -87,6 +87,13 @@ app.get('/api/products', async (req, res, next) => {
     res.json(result.map(publicProduct));
   } catch (e) { next(e); }
 });
+app.get('/api/products/:slug', async (req, res, next) => {
+  try {
+    const product = await products.findOne({ slug: String(req.params.slug || '').trim(), active: true });
+    if (!product) return res.sendStatus(404);
+    res.json(publicProduct(product));
+  } catch (e) { next(e); }
+});
 const orderLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 app.get('/api/orders/track', orderLimiter, async (req, res, next) => {
   try {

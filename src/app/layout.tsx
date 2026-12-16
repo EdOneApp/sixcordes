@@ -7,7 +7,9 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SelectionDrawer from "@/components/layout/SelectionDrawer";
 import MusicDock from "@/components/layout/MusicDock";
+import WhatsAppChat from "@/components/layout/WhatsAppChat";
 import AudioUnlock from "@/components/layout/AudioUnlock";
+import { SITE } from "@/lib/site";
 
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument" });
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
@@ -25,10 +27,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#16110D" };
 
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MusicStore",
+  name: SITE.nom,
+  description: "Vente d'instruments de musique, prestations live et formations musicales à Abidjan.",
+  telephone: SITE.telephone,
+  email: SITE.email,
+  address: { "@type": "PostalAddress", addressLocality: "Abidjan", addressCountry: "CI" },
+  url: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+  image: "/brand/jiphi-music.jpeg",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${instrument.variable} ${hanken.variable} ${plex.variable}`}>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <Loader />
         <SmoothScroll />
         <AudioUnlock />
@@ -37,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <p className="bg-ebene px-5 py-3 text-center text-xs text-velin/60">Jiphi Music · Abidjan · Catalogue et tarifs à confirmer avec l’équipe.</p>
         <MusicDock />
+        <WhatsAppChat />
         <SelectionDrawer />
       </body>
     </html>
