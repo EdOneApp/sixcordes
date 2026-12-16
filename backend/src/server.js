@@ -261,7 +261,17 @@ app.patch('/api/admin/products/:id', async (req, res, next) => {
     res.json(adminProduct({ _id: id, ...merged }));
   } catch (e) { if (e?.code === 11000) return res.status(409).json({ error: 'Cet identifiant de produit existe déjà.' }); next(e); }
 });
-app.delete('/api/admin/products/:id', async (req, res, next) => { try { const id = safeId(req.params.id); if (!id) return res.sendStatus(404); await products.updateOne({ _id: id }, { $set: { active: false, updatedAt: new Date() } }); res.sendStatus(204); } catch (e) { next(e); } });
+app.delete('/api/admin/products/:id', async (req, res, next) => {
+  try {
+    const id = safeId(req.params.id);
+    if (!id) return res.sendStatus(404);
+    const current = await products.findOne({ _id: id });
+    if (!current) return res.sendStatus(404);
+    await products.deleteOne({ _id: id });
+    await Promise.all((current.images || []).map((img) => deleteImageKitFile(img.fileId)));
+    res.sendStatus(204);
+  } catch (e) { next(e); }
+});
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 }, fileFilter(_req, file, done) { if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) return done(new Error('Formats acceptés : JPG, PNG ou WebP.')); done(null, true); } });
 app.post('/api/admin/media', upload.single('image'), async (req, res, next) => {

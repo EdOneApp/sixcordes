@@ -129,9 +129,9 @@ export default function AdminClient() {
     cancelEdit(); await load(); return editingId ? "Produit mis à jour." : "Produit ajouté.";
   }
   async function deleteProduct(product: Product) {
-    if (!confirm(`Retirer "${product.title}" de la boutique ?`)) return;
+    if (!confirm(`Supprimer définitivement "${product.title}" et ses photos ? Cette action est irréversible.`)) return;
     setBusy(true); setError(""); setNotice("");
-    try { await request(`/api/admin/products/${product.id}`, { method: "DELETE" }); if (editingId === product.id) cancelEdit(); await load(); setNotice("Produit retiré."); }
+    try { await request(`/api/admin/products/${product.id}`, { method: "DELETE" }); if (editingId === product.id) cancelEdit(); await load(); setNotice("Produit supprimé définitivement."); }
     catch (e) { setError(e instanceof Error ? e.message : "Échec de la suppression."); }
     finally { setBusy(false); }
   }
@@ -219,7 +219,7 @@ export default function AdminClient() {
             <h3 className="mt-2 font-serif text-2xl">{p.title}</h3>
             <p className="mt-2 line-clamp-3 text-sm text-ebene/55">{p.description}</p>
             <p className="mt-4 text-xs">{p.prices.map((price) => price.promoAmount != null ? `${price.label} · ${price.amount.toLocaleString("fr-FR")} → ${price.promoAmount.toLocaleString("fr-FR")} FCFA (promo)` : `${price.label} · ${price.amount.toLocaleString("fr-FR")} FCFA`).join(" / ")}</p>
-            <div className="mt-4 flex gap-2"><button type="button" onClick={() => startEdit(p)} className="rounded-full border border-ebene/20 px-4 py-2 text-xs">Modifier</button><button type="button" onClick={() => void deleteProduct(p)} className="rounded-full border border-red-200 px-4 py-2 text-xs text-red-700">Retirer</button></div>
+            <div className="mt-4 flex gap-2"><button type="button" onClick={() => startEdit(p)} className="rounded-full border border-ebene/20 px-4 py-2 text-xs">Modifier</button><button type="button" onClick={() => void deleteProduct(p)} className="rounded-full border border-red-200 px-4 py-2 text-xs text-red-700">Supprimer</button></div>
           </article>)}
           {!filteredProducts.length && <p className="text-sm text-ebene/50">Aucun produit ne correspond.</p>}
         </div>
