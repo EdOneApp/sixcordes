@@ -10,6 +10,7 @@ import MusicDock from "@/components/layout/MusicDock";
 import WhatsAppChat from "@/components/layout/WhatsAppChat";
 import AudioUnlock from "@/components/layout/AudioUnlock";
 import { SITE } from "@/lib/site";
+import { safeJsonLd } from "@/lib/jsonld";
 
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument" });
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
@@ -22,7 +23,6 @@ export const metadata: Metadata = {
     "Vente d'instruments de musique, prestations live et formations musicales à Abidjan.",
   openGraph: { locale: "fr_CI", type: "website", siteName: "Jiphi Music", images: ["/brand/jiphi-music.jpeg"] },
   twitter: { card: "summary_large_image", images: ["/brand/jiphi-music.jpeg"] },
-  icons: { icon: "/brand/jiphi-music.jpeg", apple: "/brand/jiphi-music.jpeg" },
 };
 
 export const viewport: Viewport = { themeColor: "#16110D" };
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${instrument.variable} ${hanken.variable} ${plex.variable}`}>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationJsonLd) }} />
         <Loader />
         <SmoothScroll />
         <AudioUnlock />

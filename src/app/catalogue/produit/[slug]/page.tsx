@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import ApiProductView from "@/components/product/ApiProductView";
 import type { ApiProduct } from "@/components/catalog/ApiProductCard";
+import { safeJsonLd } from "@/lib/jsonld";
 
 const apiBase = () => (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
@@ -89,7 +90,7 @@ export default async function ApiProductPage({ params }: { params: Promise<{ slu
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <div className="h-24 bg-ebene md:h-28" />
       <ApiProductView product={product} similar={similar} />
     </>
