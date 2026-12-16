@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
 
 type ProductImage = { url: string; fileId: string | null };
 type Category = { _id?: string; id?: string; title: string; description?: string; active?: boolean };
@@ -40,6 +41,7 @@ export default function AdminClient() {
   const [categoryTitle, setCategoryTitle] = useState("");
   const [images, setImages] = useState<ProductImage[]>([]);
   const [busy, setBusy] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ current: "", next: "" });
   const [productSearch, setProductSearch] = useState("");
   const [orderSearch, setOrderSearch] = useState("");
@@ -105,10 +107,10 @@ export default function AdminClient() {
   }
   async function handleImageUpload(fileList?: FileList | null) {
     if (!fileList?.length) return;
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setUploadingImages(true); setError(""); setNotice("");
     try { for (const file of Array.from(fileList).slice(0, MAX_IMAGES - images.length)) await uploadImage(file); setNotice("Photo(s) téléversée(s)."); }
     catch (e) { setError(e instanceof Error ? e.message : "Échec du téléversement."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setUploadingImages(false); }
   }
   function removeImage(index: number) { setImages((list) => list.filter((_, i) => i !== index)); }
   function startEdit(product: Product) {
@@ -199,8 +201,11 @@ export default function AdminClient() {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={productForm.sold} onChange={(e) => setProductForm({ ...productForm, sold: e.target.checked })} />Marquer comme vendu</label>
         <div>
           <p className="text-sm">Photos — {images.length}/{MAX_IMAGES}</p>
-          {images.length > 0 && <div className="mt-2 flex flex-wrap gap-3">{images.map((img, i) => <div key={img.fileId || img.url} className="relative h-20 w-20 overflow-hidden rounded-xl bg-velin-2"><img src={img.url} alt="" className="h-full w-full object-cover" /><button type="button" onClick={() => removeImage(i)} aria-label="Retirer la photo" className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ebene/80 text-xs text-velin">×</button></div>)}</div>}
-          {images.length < MAX_IMAGES && <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => void handleImageUpload(e.currentTarget.files)} className="mt-3 text-sm" />}
+          {(images.length > 0 || uploadingImages) && <div className="mt-2 flex flex-wrap gap-3">
+            {images.map((img, i) => <div key={img.fileId || img.url} className="relative h-20 w-20 overflow-hidden rounded-xl bg-velin-2"><img src={img.url} alt="" className="h-full w-full object-cover" /><button type="button" onClick={() => removeImage(i)} aria-label="Retirer la photo" className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ebene/80 text-xs text-velin">×</button></div>)}
+            {uploadingImages && <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-velin-2"><Loader2 className="h-5 w-5 animate-spin text-ebene/40" /></div>}
+          </div>}
+          {images.length < MAX_IMAGES && <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={uploadingImages} onChange={(e) => void handleImageUpload(e.currentTarget.files)} className="mt-3 text-sm" />}
           <p className="mt-1 text-xs text-ebene/55">JPG, PNG ou WebP · 5 Mo chacune · 4 photos maximum.</p>
         </div>
         <button disabled={busy || !categories.length} className="rounded-full bg-ebene px-5 py-3 text-sm text-velin">{editingId ? "Enregistrer les modifications" : "Enregistrer le produit"}</button>

@@ -92,7 +92,7 @@ export default async function ApiProductPage({ params }: { params: Promise<{ slu
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <div className="h-24 bg-ebene md:h-28" />
-      <ApiProductView product={product} similar={similar} />
+      <ApiProductView slug={product.slug} initialProduct={product} initialSimilar={similar} />
     </>
   );
 }

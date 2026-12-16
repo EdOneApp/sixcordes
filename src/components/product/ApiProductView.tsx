@@ -1,19 +1,48 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
-import { Check, MessageCircle } from "lucide-react";
+import { Check, Loader2, MessageCircle } from "lucide-react";
 import { useSelection } from "@/lib/store";
 import { waLink } from "@/lib/site";
 import ApiProductCard, { type ApiProduct, PriceDisplay } from "@/components/catalog/ApiProductCard";
 
-export default function ApiProductView({ product, similar }: { product: ApiProduct; similar: ApiProduct[] }) {
+const apiBase = () => (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+
+export default function ApiProductView({ slug, initialProduct, initialSimilar }: { slug: string; initialProduct: ApiProduct; initialSimilar: ApiProduct[] }) {
+  const [product, setProduct] = useState(initialProduct);
+  const [similar, setSimilar] = useState(initialSimilar);
+  // The detail page is pre-rendered at build time, so photos added or changed in
+  // the admin afterwards would look missing until the next deploy; fetch live data
+  // once on mount so the page always reflects the current catalogue.
+  const [refreshing, setRefreshing] = useState(true);
   const [i, setI] = useState(0);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const [variant, setVariant] = useState(0);
   const [ajoute, setAjoute] = useState(false);
   const add = useSelection((s) => s.ajouter);
+
+  useEffect(() => {
+    const base = apiBase();
+    if (!base) { setRefreshing(false); return; }
+    let cancelled = false;
+    Promise.all([
+      fetch(`${base}/api/products/${slug}`).then((r) => (r.ok ? r.json() : null)),
+      fetch(`${base}/api/categories`).then((r) => (r.ok ? r.json() : [])),
+      fetch(`${base}/api/products`).then((r) => (r.ok ? r.json() : [])),
+    ]).then(([raw, categories, all]: [Omit<ApiProduct, "category"> | null, { id?: string; _id?: string; title: string }[], Omit<ApiProduct, "category">[]]) => {
+      if (cancelled || !raw) return;
+      const nameOf = (id: string) => categories.find((c) => (c.id || c._id) === id)?.title || "Musique";
+      setProduct({ ...raw, category: nameOf(raw.categoryId) });
+      setSimilar(all.filter((p) => p.categoryId === raw.categoryId && p.slug !== raw.slug).slice(0, 4).map((p) => ({ ...p, category: nameOf(p.categoryId) })));
+    }).catch(() => {}).finally(() => { if (!cancelled) setRefreshing(false); });
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  useEffect(() => { setI(0); setImageLoaded(false); }, [product]);
+
   const price = product.prices[variant] || product.prices[0];
   const effectiveAmount = price?.promoAmount ?? price?.amount;
   const images = product.imageUrls?.length ? product.imageUrls : [];
@@ -27,15 +56,20 @@ export default function ApiProductView({ product, similar }: { product: ApiProdu
 
   return (
     <section className="bg-papier px-6 pb-24 pt-10 md:px-10">
-      <div className="mx-auto grid max-w-[1500px] gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-velin-2">
-            {images.length ? (
-              <AnimatePresence mode="wait">
-                <motion.div key={i} className="absolute inset-0" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-                  <Image src={images[i]} alt={product.title} fill unoptimized sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" />
-                </motion.div>
-              </AnimatePresence>
+      <div className="mx-auto grid max-w-[1500px] gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        <div className="mx-auto w-full max-w-[440px] lg:sticky lg:top-28 lg:max-w-[460px] lg:self-start">
+          <div className="relative aspect-square overflow-hidden rounded-[28px] bg-velin-2">
+            {refreshing ? (
+              <div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-ebene/30" /></div>
+            ) : images.length ? (
+              <>
+                {!imageLoaded && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-ebene/30" /></div>}
+                <AnimatePresence mode="wait">
+                  <motion.div key={i} className="absolute inset-0" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+                    <Image src={images[i]} alt={product.title} fill unoptimized sizes="(min-width:1024px) 35vw, 90vw" className="object-cover" onLoad={() => setImageLoaded(true)} />
+                  </motion.div>
+                </AnimatePresence>
+              </>
             ) : (
               <div className="flex h-full items-center justify-center px-5 text-center font-serif text-3xl text-ebene/35">{product.title}</div>
             )}
@@ -44,8 +78,8 @@ export default function ApiProductView({ product, similar }: { product: ApiProdu
           {images.length > 1 && (
             <div className="mt-4 flex gap-3">
               {images.map((url, k) => (
-                <button key={url} onClick={() => setI(k)} className={clsx("relative h-24 w-20 overflow-hidden rounded-2xl ring-2 ring-offset-2 ring-offset-papier transition", k === i ? "ring-laiton" : "opacity-60 ring-transparent hover:opacity-100")} aria-label={`Photo ${k + 1}`}>
-                  <Image src={url} alt="" fill unoptimized sizes="80px" className="object-cover" />
+                <button key={url} onClick={() => { setI(k); setImageLoaded(false); }} className={clsx("relative h-20 w-16 overflow-hidden rounded-2xl ring-2 ring-offset-2 ring-offset-papier transition", k === i ? "ring-laiton" : "opacity-60 ring-transparent hover:opacity-100")} aria-label={`Photo ${k + 1}`}>
+                  <Image src={url} alt="" fill unoptimized sizes="64px" className="object-cover" />
                 </button>
               ))}
             </div>
