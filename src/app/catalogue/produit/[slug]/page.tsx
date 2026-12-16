@@ -34,6 +34,9 @@ async function fetchCategories(): Promise<RawCategory[]> {
 
 export async function generateStaticParams() {
   const products = await fetchProducts();
+  // output:"export" requires at least one path per dynamic route; fall back to a
+  // single not-found placeholder when the API has no products at build time.
+  if (!products.length) return [{ slug: "_aucun-produit" }];
   return products.map((p) => ({ slug: p.slug }));
 }
 
