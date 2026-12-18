@@ -2,16 +2,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import clsx from "clsx";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import Photo from "@/components/ui/Photo";
-import { GALERIE } from "@/lib/data";
+import TikTokEmbed from "@/components/ui/TikTokEmbed";
+import { GALERIE, VIDEOS, youtubeId, type GalerieItem } from "@/lib/data";
 
-const CATS = ["Tout", "Boutique", "Atelier", "Scène", "Instruments"] as const;
+const CATS = ["Tout", "Boutique", "Atelier", "Scène", "Instruments", "TikTok", "Radio"] as const;
+
+const ITEMS: GalerieItem[] = [...GALERIE.map((g) => ({ kind: "photo" as const, ...g })), ...VIDEOS];
 
 export default function GalerieClient() {
   const [cat, setCat] = useState<(typeof CATS)[number]>("Tout");
   const [ouvert, setOuvert] = useState<number | null>(null);
-  const liste = GALERIE.filter((g) => cat === "Tout" || g.cat === cat);
+  const liste = ITEMS.filter((g) => cat === "Tout" || g.cat === cat);
 
   const nav = useCallback((d: number) => setOuvert((o) => (o === null ? o : (o + d + liste.length) % liste.length)), [liste.length]);
   useEffect(() => {
@@ -41,7 +44,7 @@ export default function GalerieClient() {
             {liste.map((g, i) => (
               <motion.button
                 layout
-                key={g.img}
+                key={g.kind === "photo" ? g.img : g.url}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
@@ -49,8 +52,20 @@ export default function GalerieClient() {
                 onClick={() => setOuvert(i)}
                 className="group relative mb-3 block w-full overflow-hidden rounded-[18px] md:mb-5"
               >
-                <div className={i % 3 === 0 ? "aspect-[3/4]" : i % 3 === 1 ? "aspect-square" : "aspect-[4/5]"}>
-                  <Photo k={g.img} alt={g.titre} w={800} sizes="(min-width:1280px) 25vw, 50vw" className="transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+                <div className={clsx(g.kind === "video" ? "aspect-[9/16]" : i % 3 === 0 ? "aspect-[3/4]" : i % 3 === 1 ? "aspect-square" : "aspect-[4/5]")}>
+                  {g.kind === "photo" ? (
+                    <Photo k={g.img} alt={g.titre} w={800} sizes="(min-width:1280px) 25vw, 50vw" className="transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+                  ) : g.type === "youtube" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`https://i.ytimg.com/vi/${youtubeId(g.url)}/hqdefault.jpg`} alt={g.titre} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#25f4ee]/20 via-ebene to-[#fe2c55]/20" />
+                  )}
+                  {g.kind === "video" && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-ebene/20">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-velin/90 text-ebene"><Play className="ml-1 h-5 w-5 fill-current" /></span>
+                    </div>
+                  )}
                 </div>
                 <div className="absolute inset-0 flex items-end bg-gradient-to-t from-ebene/80 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
                   <div className="text-left">
@@ -67,8 +82,13 @@ export default function GalerieClient() {
       <AnimatePresence>
         {ouvert !== null && liste[ouvert] && (
           <motion.div className="fixed inset-0 z-[90] flex items-center justify-center bg-ebene/95 p-4 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOuvert(null)}>
-            <motion.div key={ouvert} className="relative h-[80vh] w-full max-w-5xl overflow-hidden rounded-[22px]" initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} onClick={(e) => e.stopPropagation()}>
-              <Photo k={liste[ouvert].img} alt={liste[ouvert].titre} w={2000} className="!object-contain" />
+            <motion.div key={ouvert} className={clsx("relative overflow-hidden rounded-[22px]", liste[ouvert].kind === "video" ? "aspect-[9/16] h-[80vh]" : "h-[80vh] w-full max-w-5xl")} initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} onClick={(e) => e.stopPropagation()}>
+              {(() => {
+                const item = liste[ouvert];
+                if (item.kind === "photo") return <Photo k={item.img} alt={item.titre} w={2000} className="!object-contain" />;
+                if (item.type === "tiktok") return <TikTokEmbed url={item.url} className="h-full w-full" />;
+                return <iframe src={`https://www.youtube.com/embed/${youtubeId(item.url)}?autoplay=1&mute=1`} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />;
+              })()}
             </motion.div>
             <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-center">
               <p className="font-serif text-3xl">{liste[ouvert].titre}</p>

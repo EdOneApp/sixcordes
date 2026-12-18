@@ -8,6 +8,7 @@ import { Check, Loader2, MessageCircle } from "lucide-react";
 import { useSelection } from "@/lib/store";
 import { waLink } from "@/lib/site";
 import ApiProductCard, { type ApiProduct, PriceDisplay } from "@/components/catalog/ApiProductCard";
+import TikTokEmbed from "@/components/ui/TikTokEmbed";
 
 const apiBase = () => (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
@@ -131,6 +132,15 @@ export default function ApiProductView({ slug, initialProduct, initialSimilar }:
           </div>}
 
           <p className="mt-10 text-lg leading-relaxed text-ebene/80">{product.description}</p>
+
+          {!!product.tiktokLinks?.length && (
+            <div className="mt-10">
+              <p className="kicker text-laiton-fonce">Sur TikTok</p>
+              <div className="mt-4 flex flex-wrap gap-4">
+                {product.tiktokLinks.map((url) => <TikTokEmbed key={url} url={url} className="aspect-[9/16] w-full max-w-[280px] rounded-[20px]" />)}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

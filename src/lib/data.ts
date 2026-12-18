@@ -671,6 +671,21 @@ export function prix(n: number) {
   return new Intl.NumberFormat("fr-FR").format(n).replace(/ | /g, " ") + " FCFA";
 }
 
+export type GalerieCat = "Boutique" | "Atelier" | "Scène" | "Instruments" | "TikTok" | "Radio";
+export type GalerieItem =
+  | { kind: "photo"; img: ImgKey; titre: string; cat: GalerieCat }
+  | { kind: "video"; type: "tiktok" | "youtube"; url: string; titre: string; cat: GalerieCat };
+
+export function youtubeId(url: string) {
+  return url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/)?.[1] || "";
+}
+
+// Vidéos TikTok de Jiphi Music (@jiphi01) à ajouter ici au fur et à mesure :
+// { kind: "video", type: "tiktok", url: "https://www.tiktok.com/@jiphi01/video/XXXXXXXXXXXXXXXXXXX", titre: "…", cat: "TikTok" },
+export const VIDEOS: GalerieItem[] = [
+  { kind: "video", type: "youtube", url: "https://www.youtube.com/watch?v=IODeeTYqXkc", titre: "Jiphi sur Life Radio — Nouveau Micro", cat: "Radio" },
+];
+
 export const GALERIE: { img: ImgKey; titre: string; cat: "Boutique" | "Atelier" | "Scène" | "Instruments" }[] = [
   { img: "boutiqueFolk", titre: "Le mur des folks", cat: "Boutique" },
   { img: "violonisteAfro", titre: "Répétition du soir", cat: "Scène" },

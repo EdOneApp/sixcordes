@@ -70,6 +70,7 @@ function auth(req, res, next) {
 }
 
 const IMAGEKIT_URL_RE = /^https:\/\/ik\.imagekit\.io\/[a-zA-Z0-9_-]+\//;
+const TIKTOK_URL_RE = /^https:\/\/(www\.|vm\.|vt\.)?tiktok\.com\//;
 function validatedProduct(body) {
   const title = String(body.title || '').trim().slice(0, 160);
   const description = String(body.description || '').trim().slice(0, 6000);
@@ -81,8 +82,9 @@ function validatedProduct(body) {
     return { label: String(item.label || '').trim().slice(0, 80), amount, ...(validPromo ? { promoAmount } : {}) };
   }).filter((item) => item.label && Number.isFinite(item.amount) && item.amount >= 0 && item.amount <= 100000000).slice(0, 20) : [];
   const images = Array.isArray(body.images) ? body.images.map((item) => ({ url: String(item?.url || ''), fileId: String(item?.fileId || '') })).filter((item) => IMAGEKIT_URL_RE.test(item.url) && item.fileId).slice(0, 4) : [];
+  const tiktokLinks = Array.isArray(body.tiktokLinks) ? body.tiktokLinks.map((item) => String(item || '').trim()).filter((url) => TIKTOK_URL_RE.test(url)).slice(0, 2) : [];
   if (!title || !description || !categoryId || !prices.length || prices.some((price) => !Number.isInteger(price.amount))) return null;
-  return { title, description, categoryId, prices, images, sold: body.sold === true, featured: body.featured === true, active: body.active !== false, updatedAt: new Date() };
+  return { title, description, categoryId, prices, images, tiktokLinks, sold: body.sold === true, featured: body.featured === true, active: body.active !== false, updatedAt: new Date() };
 }
 async function deleteImageKitFile(fileId) {
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;

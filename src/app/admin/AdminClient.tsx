@@ -5,14 +5,15 @@ import { Loader2 } from "lucide-react";
 type ProductImage = { url: string; fileId: string | null };
 type Category = { _id?: string; id?: string; title: string; description?: string; active?: boolean };
 type Price = { label: string; amount: number; promoAmount?: number };
-type Product = { id: string; title: string; description: string; categoryId: string; prices: Price[]; images: ProductImage[]; featured?: boolean; sold?: boolean; active: boolean };
+type Product = { id: string; title: string; description: string; categoryId: string; prices: Price[]; images: ProductImage[]; tiktokLinks?: string[]; featured?: boolean; sold?: boolean; active: boolean };
 type Order = { id: string; orderNumber: string; customer: { name: string; phone: string; address: string }; items: { title: string; quantity: number; subtotal: number }[]; total: number; status: string; createdAt: string };
 type Tab = "orders" | "products" | "categories";
 
 const apiRoot = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 const statusList = ["nouvelle", "confirmée", "en préparation", "expédiée", "terminée", "annulée"];
 const MAX_IMAGES = 4;
-const emptyProductForm = { title: "", description: "", categoryId: "", prices: "Prix standard: 0", featured: true, sold: false };
+const TIKTOK_URL_RE = /^https:\/\/(www\.|vm\.|vt\.)?tiktok\.com\//;
+const emptyProductForm = { title: "", description: "", categoryId: "", prices: "Prix standard: 0", tiktok1: "", tiktok2: "", featured: true, sold: false };
 function formatPriceLine(p: Price) { return p.promoAmount != null ? `${p.label}: ${p.amount} / ${p.promoAmount}` : `${p.label}: ${p.amount}`; }
 function parsePriceLines(text: string): Price[] {
   return text.split("\n").map((line) => {
@@ -115,7 +116,7 @@ export default function AdminClient() {
   function removeImage(index: number) { setImages((list) => list.filter((_, i) => i !== index)); }
   function startEdit(product: Product) {
     setEditingId(product.id);
-    setProductForm({ title: product.title, description: product.description, categoryId: product.categoryId, prices: product.prices.map(formatPriceLine).join("\n"), featured: product.featured !== false, sold: product.sold === true });
+    setProductForm({ title: product.title, description: product.description, categoryId: product.categoryId, prices: product.prices.map(formatPriceLine).join("\n"), tiktok1: product.tiktokLinks?.[0] || "", tiktok2: product.tiktokLinks?.[1] || "", featured: product.featured !== false, sold: product.sold === true });
     setImages(product.images || []);
     setTab("products");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -123,7 +124,8 @@ export default function AdminClient() {
   function cancelEdit() { setEditingId(null); setProductForm(emptyProductForm); setImages([]); }
   async function saveProduct() {
     const prices = parsePriceLines(productForm.prices);
-    const body = JSON.stringify({ title: productForm.title, description: productForm.description, categoryId: productForm.categoryId, prices, images, featured: productForm.featured, sold: productForm.sold });
+    const tiktokLinks = [productForm.tiktok1, productForm.tiktok2].map((v) => v.trim()).filter((url) => TIKTOK_URL_RE.test(url));
+    const body = JSON.stringify({ title: productForm.title, description: productForm.description, categoryId: productForm.categoryId, prices, images, tiktokLinks, featured: productForm.featured, sold: productForm.sold });
     if (editingId) await request(`/api/admin/products/${editingId}`, { method: "PATCH", body });
     else await request("/api/admin/products", { method: "POST", body });
     cancelEdit(); await load(); return editingId ? "Produit mis à jour." : "Produit ajouté.";
@@ -197,6 +199,11 @@ export default function AdminClient() {
         <textarea required maxLength={6000} rows={4} value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} placeholder="Description" className={input} />
         <select required value={productForm.categoryId} onChange={(e) => setProductForm({ ...productForm, categoryId: e.target.value })} className={input}><option value="">Choisir une catégorie</option>{categories.map((c) => <option key={c.id || c._id} value={c.id || c._id}>{c.title}</option>)}</select>
         <label className="grid gap-2 text-sm">Prix et variantes (une ligne par prix — ajoutez « / prix promo » pour une promotion)<textarea required rows={3} value={productForm.prices} onChange={(e) => setProductForm({ ...productForm, prices: e.target.value })} placeholder={'Standard: 25000\nPack: 40000 / 32000'} className={input} /></label>
+        <div className="grid gap-2">
+          <p className="text-sm">Vidéos TikTok (facultatif — affichées et lues automatiquement sur la fiche produit)</p>
+          <input type="url" value={productForm.tiktok1} onChange={(e) => setProductForm({ ...productForm, tiktok1: e.target.value })} placeholder="https://www.tiktok.com/@jiphi01/video/…" className={input} />
+          <input type="url" value={productForm.tiktok2} onChange={(e) => setProductForm({ ...productForm, tiktok2: e.target.value })} placeholder="https://www.tiktok.com/@jiphi01/video/… (2ᵉ lien, facultatif)" className={input} />
+        </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={productForm.featured} onChange={(e) => setProductForm({ ...productForm, featured: e.target.checked })} />Afficher en tête sur l’accueil</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={productForm.sold} onChange={(e) => setProductForm({ ...productForm, sold: e.target.checked })} />Marquer comme vendu</label>
         <div>
@@ -215,7 +222,7 @@ export default function AdminClient() {
         <div className="mt-4 grid content-start gap-3 sm:grid-cols-2">
           {filteredProducts.map((p) => <article key={p.id} className="rounded-2xl bg-papier p-5">
             {p.images?.[0]?.url && <div className="mb-3 aspect-video overflow-hidden rounded-xl bg-velin-2"><img src={p.images[0].url} alt="" className="h-full w-full object-cover" /></div>}
-            <div className="flex items-start justify-between gap-2"><p className="kicker text-laiton-fonce">{categoryTitleOf(p.categoryId)}</p>{p.sold && <span className="kicker rounded-full bg-ebene px-2.5 py-1 !text-[0.55rem] text-velin">Vendu</span>}</div>
+            <div className="flex items-start justify-between gap-2"><p className="kicker text-laiton-fonce">{categoryTitleOf(p.categoryId)}</p><div className="flex gap-1.5">{!!p.tiktokLinks?.length && <span className="kicker rounded-full bg-[#010101] px-2.5 py-1 !text-[0.55rem] text-velin">TikTok · {p.tiktokLinks.length}</span>}{p.sold && <span className="kicker rounded-full bg-ebene px-2.5 py-1 !text-[0.55rem] text-velin">Vendu</span>}</div></div>
             <h3 className="mt-2 font-serif text-2xl">{p.title}</h3>
             <p className="mt-2 line-clamp-3 text-sm text-ebene/55">{p.description}</p>
             <p className="mt-4 text-xs">{p.prices.map((price) => price.promoAmount != null ? `${price.label} · ${price.amount.toLocaleString("fr-FR")} → ${price.promoAmount.toLocaleString("fr-FR")} FCFA (promo)` : `${price.label} · ${price.amount.toLocaleString("fr-FR")} FCFA`).join(" / ")}</p>

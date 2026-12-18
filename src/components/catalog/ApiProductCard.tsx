@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { useSelection } from "@/lib/store";
 
 export type ApiProductPrice = { label: string; amount: number; promoAmount?: number };
-export type ApiProduct = { id: string; slug: string; title: string; description: string; categoryId: string; category: string; prices: ApiProductPrice[]; imageUrls: string[]; featured?: boolean; sold?: boolean };
+export type ApiProduct = { id: string; slug: string; title: string; description: string; categoryId: string; category: string; prices: ApiProductPrice[]; imageUrls: string[]; tiktokLinks?: string[]; featured?: boolean; sold?: boolean };
 
 export function mediaUrl(url?: string) {
   return url || "";
