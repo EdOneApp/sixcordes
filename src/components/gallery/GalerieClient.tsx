@@ -60,13 +60,14 @@ export default function GalerieClient() {
                 <div className={clsx(g.kind === "video" ? "aspect-[9/16]" : i % 3 === 0 ? "aspect-[3/4]" : i % 3 === 1 ? "aspect-square" : "aspect-[4/5]")}>
                   {g.kind === "photo" ? (
                     <Photo k={g.img} alt={g.titre} w={800} sizes="(min-width:1280px) 25vw, 50vw" className="transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
-                  ) : g.type === "youtube" ? (
+                  ) : g.type === "tiktok" ? (
+                    <TikTokEmbed url={g.url} className="h-full w-full" />
+                  ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={`https://i.ytimg.com/vi/${youtubeId(g.url)}/hqdefault.jpg`} alt={g.titre} className="h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#25f4ee]/20 via-ebene to-[#fe2c55]/20" />
                   )}
-                  {g.kind === "video" && (
+                  {g.kind === "video" && g.type === "tiktok" && <div className="absolute inset-0" aria-hidden />}
+                  {g.kind === "video" && g.type === "youtube" && (
                     <div className="absolute inset-0 flex items-center justify-center bg-ebene/20">
                       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-velin/90 text-ebene"><Play className="ml-1 h-5 w-5 fill-current" /></span>
                     </div>
