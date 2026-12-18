@@ -3,7 +3,7 @@ import PageHero from "@/components/ui/PageHero";
 import index from "@/lib/unsplash-index.json";
 import { IMG, VIDEOS } from "@/lib/media";
 
-export const metadata: Metadata = { title: "Crédits photos & vidéos" };
+export const metadata: Metadata = { title: "Crédits photos & vidéos", description: "Sources et crédits des photos et vidéos utilisées sur le site Jiphi Music." };
 
 type Entree = { author: string; profile: string; page: string };
 

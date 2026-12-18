@@ -18,9 +18,9 @@ const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variabl
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://example.com"),
-  title: { default: "Jiphi Music — Abidjan", template: "%s · Jiphi Music" },
+  title: { default: "Jiphi Music — Instruments, prestations & formations à Abidjan", template: "%s · Jiphi Music" },
   description:
-    "Vente d'instruments de musique, prestations live et formations musicales à Abidjan.",
+    "Boutique d'instruments de musique à Abidjan : guitares, violons, trompettes, claviers et accessoires, neufs ou d'occasion. Prestations musicales live pour cérémonies et événements, formations et cours de musique, réparation et atelier de lutherie en Côte d'Ivoire.",
   openGraph: { locale: "fr_CI", type: "website", siteName: "Jiphi Music", images: ["/brand/jiphi-music.jpeg"] },
   twitter: { card: "summary_large_image", images: ["/brand/jiphi-music.jpeg"] },
 };
@@ -31,7 +31,7 @@ const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "MusicStore",
   name: SITE.nom,
-  description: "Vente d'instruments de musique, prestations live et formations musicales à Abidjan.",
+  description: "Boutique d'instruments de musique à Abidjan : guitares, violons, trompettes, claviers et accessoires. Prestations musicales live, formations et cours de musique, réparation et atelier de lutherie en Côte d'Ivoire.",
   telephone: SITE.telephone,
   email: SITE.email,
   address: { "@type": "PostalAddress", addressLocality: "Abidjan", addressCountry: "CI" },

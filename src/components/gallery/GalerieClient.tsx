@@ -7,14 +7,19 @@ import Photo from "@/components/ui/Photo";
 import TikTokEmbed from "@/components/ui/TikTokEmbed";
 import { GALERIE, VIDEOS, youtubeId, type GalerieItem } from "@/lib/data";
 
-const CATS = ["Tout", "Boutique", "Atelier", "Scène", "Instruments", "TikTok", "Radio"] as const;
+const CATS = ["Tout", "TikTok", "Boutique", "Atelier", "Scène", "Instruments", "Radio"] as const;
+const PAGE_SIZE = 30;
 
 const ITEMS: GalerieItem[] = [...GALERIE.map((g) => ({ kind: "photo" as const, ...g })), ...VIDEOS];
 
 export default function GalerieClient() {
-  const [cat, setCat] = useState<(typeof CATS)[number]>("Tout");
+  const [cat, setCat] = useState<(typeof CATS)[number]>("TikTok");
   const [ouvert, setOuvert] = useState<number | null>(null);
-  const liste = ITEMS.filter((g) => cat === "Tout" || g.cat === cat);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const complet = ITEMS.filter((g) => cat === "Tout" || g.cat === cat);
+  const liste = complet.slice(0, visible);
+
+  useEffect(() => { setVisible(PAGE_SIZE); setOuvert(null); }, [cat]);
 
   const nav = useCallback((d: number) => setOuvert((o) => (o === null ? o : (o + d + liste.length) % liste.length)), [liste.length]);
   useEffect(() => {
@@ -77,6 +82,13 @@ export default function GalerieClient() {
             ))}
           </AnimatePresence>
         </motion.div>
+        {visible < complet.length && (
+          <div className="mt-10 flex justify-center">
+            <button onClick={() => setVisible((v) => v + PAGE_SIZE)} className="rounded-full border border-velin/20 px-6 py-3 text-sm transition hover:bg-velin/10">
+              Charger plus ({complet.length - visible} restantes)
+            </button>
+          </div>
+        )}
       </div>
 
       <AnimatePresence>

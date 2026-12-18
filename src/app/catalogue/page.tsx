@@ -4,7 +4,7 @@ import PageHero from "@/components/ui/PageHero";
 import CatalogueClient from "@/components/catalog/CatalogueClient";
 import ApiCatalogue from "@/components/catalog/ApiCatalogue";
 
-export const metadata: Metadata = { title: "Boutique", description: "Découvrez la sélection d'instruments de musique de Jiphi Music à Abidjan." };
+export const metadata: Metadata = { title: "Boutique d'instruments de musique", description: "Achetez guitares, violons, trompettes, claviers et accessoires chez Jiphi Music à Abidjan. Instruments neufs et d'occasion, réglés en atelier avant la vente." };
 
 export default function Catalogue() {
   return (

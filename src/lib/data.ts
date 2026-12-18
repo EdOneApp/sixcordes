@@ -1,4 +1,5 @@
 import type { ImgKey } from "./media";
+import { TIKTOK_VIDEO_URLS } from "./tiktokVideos";
 
 export type FamilleSlug = "guitares" | "violons" | "trompettes" | "accessoires";
 export type Niveau = "Débutant" | "Intermédiaire" | "Confirmé";
@@ -680,9 +681,8 @@ export function youtubeId(url: string) {
   return url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/)?.[1] || "";
 }
 
-// Vidéos TikTok de Jiphi Music (@jiphi01) à ajouter ici au fur et à mesure :
-// { kind: "video", type: "tiktok", url: "https://www.tiktok.com/@jiphi01/video/XXXXXXXXXXXXXXXXXXX", titre: "…", cat: "TikTok" },
 export const VIDEOS: GalerieItem[] = [
+  ...TIKTOK_VIDEO_URLS.map((url, i): GalerieItem => ({ kind: "video", type: "tiktok", url, titre: `Jiphi sur TikTok · clip ${i + 1}`, cat: "TikTok" })),
   { kind: "video", type: "youtube", url: "https://www.youtube.com/watch?v=IODeeTYqXkc", titre: "Jiphi sur Life Radio — Nouveau Micro", cat: "Radio" },
 ];
 
